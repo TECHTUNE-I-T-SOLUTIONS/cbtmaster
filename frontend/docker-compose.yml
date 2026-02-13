@@ -1,0 +1,48 @@
+services:
+  # SQL Server Database
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: jamb-db
+    hostname: db
+    restart: always
+    environment:
+      SA_PASSWORD: "Princecbttry1"
+      ACCEPT_EULA: "Y"
+      MSSQL_AGENT_ENABLED: "true"
+    networks:
+      - jamb-network
+
+  # Backend API Service
+  backend:
+    image: jamb-api:latest
+    container_name: jamb-backend
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - "5000:8080"
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=JambCbtDb;User Id=sa;Password=Princecbttry1;TrustServerCertificate=True"
+      ASPNETCORE_ENVIRONMENT: "Production"
+      ASPNETCORE_URLS: "http://+:8080"
+    networks:
+      - jamb-network
+
+  # Frontend Service
+  frontend:
+    image: jamb-frontend:latest
+    container_name: jamb-frontend
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+    environment:
+      VITE_API_BASE_URL: "http://backend:8080/api"
+    networks:
+      - jamb-network
+
+networks:
+  jamb-network:
+    driver: bridge
+    name: jamb-network
